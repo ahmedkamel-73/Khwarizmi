@@ -1,5 +1,5 @@
 import sys, re
-# v0.86: real dynamic list storage. KhValue=24B, arena 262144 values=6MB, text heap 4MB.
+# v0.86: real dynamic list storage.
 # Each KhArray descriptor points into one arena. Every descriptor starts with a
 # 64-value slice (so all existing small-list code is unchanged); when a list
 # grows past its slice, kh_array_reserve bump-allocates a bigger block from the
@@ -15,7 +15,7 @@ rep("typedef struct { uint32_t count; KhValue items[64]; } KhArray;",
     "typedef struct { uint32_t count; uint32_t cap; KhValue *items; } KhArray;")
 rep("static KhArray arrays[256];",
     "static KhArray arrays[KH_ARRAY_COUNT];\n"
-    "static KhValue kh_array_arena[262144];\n"
+    "static KhValue kh_array_arena[524288];\n"
     "static uint32_t kh_array_arena_used;")
 # 2) reserve/grow, inserted after runtime_error exists
 rep("static uint32_t vsp, var_count, runtime_error;",
@@ -23,7 +23,7 @@ rep("static uint32_t vsp, var_count, runtime_error;",
     "static int kh_array_reserve(KhArray *a,uint32_t need){"
     "if(need<=a->cap)return 1;"
     "uint32_t nc=a->cap?a->cap:64;while(nc<need){if(nc>524288){nc=need;break;}nc*=2;}"
-    "if(nc>262144-kh_array_arena_used){runtime_error=15;return 0;}"
+    "if(nc>524288-kh_array_arena_used){runtime_error=15;return 0;}"
     "KhValue *ni=&kh_array_arena[kh_array_arena_used];kh_array_arena_used+=nc;"
     "for(uint32_t i=0;i<a->count;i++)ni[i]=a->items[i];"
     "a->items=ni;a->cap=nc;return 1;}")
@@ -84,5 +84,5 @@ if "#define KH_ARRAY_COUNT" not in text:
     text = "#define KH_ARRAY_COUNT %d\n" % n + text
 assert "items[64]" not in text.split("KhObject")[0]
 open(out, "w", encoding="utf-8").write(text)
-print("patched %s -> %s KH_ARRAY_COUNT=%d reserve=%d arena=1048576 heap=1MB" %
+print("patched %s -> %s KH_ARRAY_COUNT=%d reserve=%d arena=524288 heap=4MB" %
       (src, out, n, text.count("kh_array_reserve")))
