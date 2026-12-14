@@ -41,3 +41,5 @@
   starts with a 64-value slice, and `kh_array_reserve` allocates a bigger
   block on demand (append, merge, slice, sort/reverse, values, filter/map).
 - Arena is 1048576 values (~24 MB static), initial memory 32 MB, grows to 256 MB.
+
+KH-512 v0.4 داخل حزمة خوارزمي v0.86.
