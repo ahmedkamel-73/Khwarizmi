@@ -1,5 +1,3 @@
-// تشغيل_السلسلة: يمرر كل حركة إلى خوارزمي ببصمة سابقة كاملة دون اقتطاع.
-// المحمل ينقل فقط. الحساب والمقارنة في kh512.kh و تحقق.kh.
 const fs=require('fs'),path=require('path');
 (async()=>{
   const wasm=fs.readFileSync(path.join(__dirname,'khwarizmi_core.wasm'));
@@ -10,14 +8,13 @@ const fs=require('fs'),path=require('path');
   const enc=new TextEncoder(),dec=new TextDecoder();
   const SP=29360128,TP=50000000,BP=90000000,OP=130000000,TOK=4000000,CODE=4000000,OUTCAP=262144;
   function run(program){
-    const mem=new Uint8Array(e.memory.buffer);const b=enc.encode(program);mem.set(b,SP);
+    const b=enc.encode(program);new Uint8Array(e.memory.buffer).set(b,SP);
     const tc=e.kh_tokenize(SP,b.length,TP,TOK);
     const cc=e.kh_parse(SP,b.length,TP,tc,BP,CODE);
     if(!cc)throw Error('parse '+e.kh_parse_error_pos());
     const outLen=e.kh_execute(SP,b.length,BP,cc,OP,OUTCAP);
     if(e.kh_last_error())throw Error('runtime '+e.kh_last_error());
-    const m=new Uint8Array(e.memory.buffer);
-    return dec.decode(m.slice(OP,OP+Math.min(outLen,OUTCAP))).replace(/\n$/,'');
+    return dec.decode(new Uint8Array(e.memory.buffer).slice(OP,OP+Math.min(outLen,OUTCAP))).replace(/\n$/,'');
   }
   const kh512=fs.readFileSync(path.join(__dirname,'kh512.kh'),'utf8');
   const tahq=fs.readFileSync(path.join(__dirname,'تحقق.kh'),'utf8');
@@ -28,13 +25,7 @@ const fs=require('fs'),path=require('path');
   let prev=spec.first_previous,allOk=true;
   for(const mv of spec.movements){
     const prevCodes=[...prev].map(c=>c.codePointAt(0));
-    const driver='ن.جملة @ '+SENT+'\n'+
-      'ن.نص @ ['+mv.codes.join(',')+']\n'+
-      'ن.رقم @ '+mv.number+'\n'+
-      'ن.سابقة @ []\n'+chunks(prevCodes).map(c=>'ن.سابقة @ ش. ألحق[#سابقة, ['+c.join(',')+']]\n').join('')+
-      'ن.متوقعة @ "'+mv.expected+'"\n'+
-      'ن.ناتج @ ش. تحقق_حركة[#جملة, #نص, #رقم, #سابقة, #متوقعة]\n'+
-      'ب. #ناتج[0]\nب. #ناتج[1]\n';
+    const driver='ن.جملة @ '+SENT+'\n'+'ن.نص @ ['+mv.codes.join(',')+']\n'+'ن.رقم @ '+mv.number+'\n'+'ن.سابقة @ []\n'+chunks(prevCodes).map(c=>'ن.سابقة @ ش. ألحق[#سابقة, ['+c.join(',')+']]\n').join('')+'ن.متوقعة @ "'+mv.expected+'"\n'+'ن.ناتج @ ش. تحقق_حركة[#جملة, #نص, #رقم, #سابقة, #متوقعة]\n'+'ب. #ناتج[0]\nب. #ناتج[1]\n';
     const lines=run(kh512+'\n'+tahq+'\n'+driver).split('\n');
     const computed=lines[0]||'',flag=(lines[1]||'').trim();
     const ok=flag==='1'&&computed===mv.expected&&prev===mv.previous;
@@ -42,6 +33,6 @@ const fs=require('fs'),path=require('path');
     if(!ok)allOk=false;
     prev=computed;
   }
-  console.log(allOk?'السلسلة سليمة: الحساب والمقارنة خوارزمي دون اقتطاع':'فشل في السلسلة');
+  console.log(allOk?'السلسلة سليمة دون اقتطاع':'فشل في السلسلة');
   process.exit(allOk?0:1);
 })().catch(err=>{console.error(err.stack||String(err));process.exit(1);});

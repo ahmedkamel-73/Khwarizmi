@@ -1,4 +1,4 @@
-// تحقق: يعيد حساب سلسلة KH-512 v0.4 و SHA-256 لكل ملف في البيان ويقارن.
+// تحقق KH-512 v0.4
 const fs=require('fs'),path=require('path'),crypto=require('crypto');
 const ref=require('./kh512_reference.js');
 const root=path.join(__dirname,'..');
@@ -13,5 +13,5 @@ for(const name of names){
   if(!ok)bad++;
   console.log((ok?'OK  ':'FAIL')+' '+name);
 }
-console.log(bad?('فشل: '+bad+' ملف'):'السلسلة سليمة: كل بصمة تحمل التي قبلها');
+console.log(bad?('فشل: '+bad):'السلسلة سليمة');
 process.exit(bad?1:0);
