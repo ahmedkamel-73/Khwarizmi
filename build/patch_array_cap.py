@@ -1,5 +1,5 @@
 import sys, re
-# v0.86: real dynamic list storage.
+# v0.86: real dynamic list storage, growth by malloc/free.
 # Each KhArray descriptor points into one arena. Every descriptor starts with a
 # 64-value slice (so all existing small-list code is unchanged); when a list
 # grows past its slice, kh_array_reserve bump-allocates a bigger block from the
@@ -10,6 +10,7 @@ def rep(old, new, cnt=1):
     global text
     assert old in text, "missing: " + old[:90]
     text = text.replace(old, new, cnt)
+rep("#include <stddef.h>", "#include <stddef.h>\n#include <stdlib.h>")
 # 1) descriptor: inline items[64] -> pointer + capacity
 rep("typedef struct { uint32_t count; KhValue items[64]; } KhArray;",
     "typedef struct { uint32_t count; uint32_t cap; KhValue *items; } KhArray;")
@@ -23,9 +24,10 @@ rep("static uint32_t vsp, var_count, runtime_error;",
     "static int kh_array_reserve(KhArray *a,uint32_t need){"
     "if(need<=a->cap)return 1;"
     "uint32_t nc=a->cap?a->cap:64;while(nc<need){if(nc>524288){nc=need;break;}nc*=2;}"
-    "if(nc>524288-kh_array_arena_used){runtime_error=15;return 0;}"
-    "KhValue *ni=&kh_array_arena[kh_array_arena_used];kh_array_arena_used+=nc;"
+    "KhValue *ni=(KhValue*)malloc((size_t)nc*sizeof(KhValue));"
+    "if(!ni){runtime_error=15;return 0;}"
     "for(uint32_t i=0;i<a->count;i++)ni[i]=a->items[i];"
+    "if(a->cap>64)free(a->items);"
     "a->items=ni;a->cap=nc;return 1;}")
 # 3) more descriptors + bigger text heap
 text = text.replace("array_count>=256", "array_count>=KH_ARRAY_COUNT")
