@@ -3,20 +3,23 @@ const fs=require('fs'),path=require('path');
 (async()=>{
  const wasm=fs.readFileSync(path.join(__dirname,'khwarizmi_core.wasm'));
  const {instance}=await WebAssembly.instantiate(wasm,{}),e=instance.exports;
+ if(e._initialize)e._initialize();
+ const need=256*1048576,have=e.memory.buffer.byteLength;
+ if(have<need)e.memory.grow(Math.ceil((need-have)/65536));
  const mem=new Uint8Array(e.memory.buffer),enc=new TextEncoder(),dec=new TextDecoder();
- const SP=32768,TP=200000,BP=500000,OP=1048576,TOK=32768,CODE=32768,OUTCAP=262144;
+ const SP=29360128,TP=50000000,BP=90000000,OP=130000000,TOK=4000000,CODE=4000000,OUTCAP=262144;
  const kh=fs.readFileSync(path.join(__dirname,'tokenizer.kh'),'utf8')+'\n'+fs.readFileSync(path.join(__dirname,'parser.kh'),'utf8')+'\n'+fs.readFileSync(path.join(__dirname,'vm.kh'),'utf8')+'\n'+fs.readFileSync(path.join(__dirname,'compiler.kh'),'utf8')+'\n'+fs.readFileSync(path.join(__dirname,'errors.kh'),'utf8');
  const fahs=fs.readFileSync(path.join(__dirname,'فحص.kh'),'utf8');
  const zahabi=fs.readFileSync(path.join(__dirname,'ذهبي.kh'),'utf8');
  function lit(s){if(!s.includes('"'))return '"'+s+'"';if(!s.includes("'"))return "'"+s+"'";return '"'+s.replace(/"/g,"'")+'"';}
  function bootstrapRun(program){
-  const b=enc.encode(program);mem.set(b,SP);
+  const b=enc.encode(program);new Uint8Array(e.memory.buffer).set(b,SP);
   const tc=e.kh_tokenize(SP,b.length,TP,TOK);
   const cc=e.kh_parse(SP,b.length,TP,tc,BP,CODE);
   if(!cc)throw Error('bootstrap parse '+e.kh_parse_error_pos());
   const outLen=e.kh_execute(SP,b.length,BP,cc,OP,OUTCAP);
   if(e.kh_last_error())throw Error('bootstrap runtime '+e.kh_last_error());
-  return dec.decode(mem.slice(OP,OP+Math.min(outLen,OUTCAP))).replace(/\n$/,'');
+  return dec.decode(new Uint8Array(e.memory.buffer).slice(OP,OP+Math.min(outLen,OUTCAP))).replace(/\n$/,'');
  }
  function flat(x){const a=[];for(const v of x)Array.isArray(v)?a.push(...flat(v)):a.push(v);return a;}
  function flipNth(x,st){
@@ -28,7 +31,7 @@ const fs=require('fs'),path=require('path');
   return x.map(c=>flipNth(c,st));
  }
  function compileBytes(src){
-  const b=enc.encode(src);mem.set(b,SP);
+  const b=enc.encode(src);new Uint8Array(e.memory.buffer).set(b,SP);
   const tc=e.kh_tokenize(SP,b.length,TP,TOK);
   const cc=e.kh_parse(SP,b.length,TP,tc,BP,CODE);
   if(!cc)throw Error('user parse '+e.kh_parse_error_pos());
@@ -76,7 +79,7 @@ const fs=require('fs'),path=require('path');
    const [name, kind, src, exp] = tests[ti];
    names.push(name);
    if(kind==='wasm'){
-     expectedParts.push('#ذهبي['+ti+']');
+     expectedParts.push('#ذهبي'+ti);
      try{
        let bytes=compileBytes(src);
        if(corrupt && corrupt[0]===ti){

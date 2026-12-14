@@ -1,27 +1,33 @@
 {
+  "kh512_version": "v0.4",
   "first_previous": "0",
-  "truncate_previous": 32,
   "movements": [
     {
       "codes": [
         1571
       ],
       "number": 1,
-      "expected": "a9e7a67a964ae72ed5d9bc3556865e82bbecfe13127a27e0a444645c1fa23a2caae840781e95aa4e3ccbd4da45809ed1adf1c7e59e5af3db663faa3ed286b1a1"
+      "previous": "0",
+      "expected": "a7476962ae35fad0a0798f524185f6e976b1df64fe32f3a8b73b778139f7643ddc634052633cb69dfdff63d2f9fca9e921e11bf2830a0fcaa0ba89915ef3835a",
+      "rotation_method": 1
     },
     {
       "codes": [
         1576
       ],
       "number": 2,
-      "expected": "a14dece8980d40282d14c2cfe35ac0a03637b2e0b65f553f61918d8b98fb372558eb5f7c5e31964ebe966c7dfb5c9b0250348fa83e98c95a2ea5fd9d16fc4485"
+      "previous": "a7476962ae35fad0a0798f524185f6e976b1df64fe32f3a8b73b778139f7643ddc634052633cb69dfdff63d2f9fca9e921e11bf2830a0fcaa0ba89915ef3835a",
+      "expected": "8b812e515b10f08df0ff6c767ab4a0751c0bff429dc567213533c0aaf2f65ed8d14857573f53110cb2a3c197b736b3dc5d7c8fb18c8970eeb7d20742684d5bdf",
+      "rotation_method": 2
     },
     {
       "codes": [
         1578
       ],
       "number": 3,
-      "expected": "d75b7816e649b2cd0138d8b6a801376748b07fcb9e59375592e59fcd682f45bffa92f41c0a0aa58b2178d8dfcc5d7686645650a26b657e0b5a9b924c62b9d71c"
+      "previous": "8b812e515b10f08df0ff6c767ab4a0751c0bff429dc567213533c0aaf2f65ed8d14857573f53110cb2a3c197b736b3dc5d7c8fb18c8970eeb7d20742684d5bdf",
+      "expected": "4e58b87b1c0b265fcce7a2773fdcfb14708595c799ea8906324c22f5bbbf8d79d1f95363976926517c848e12c4d22d272c9d07ce7edf90c00e8993b34e5c0cc9",
+      "rotation_method": 3
     }
   ]
 }
