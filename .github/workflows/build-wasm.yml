@@ -25,7 +25,7 @@ jobs:
 
       - name: Build WASM
         run: |
-          emcc khwarizmi_core_patched.c c/kh_decimal.c -O2 -s STANDALONE_WASM=1 -s EXPORTED_FUNCTIONS='["_kh_tokenize","_kh_command_count","_kh_command_opcode","_kh_command_name_ptr","_kh_command_name_length","_kh_parse","_kh_parse_error_pos","_kh_abi_version","_kh_execute","_kh_decimal_sqrt","_kh_decimal_unary","_kh_decimal_error","_kh_decimal_eval","_kh_decimal_format_fixed","_kh_decimal_transcendental","_kh_decimal_power_int","_kh_decimal_mod","_kh_last_error","_kh_execute_postfix","_kh_execute_ast","_kh_decimal_compare","_kh_decimal_version"]' -s INITIAL_MEMORY=20971520 -s MAXIMUM_MEMORY=268435456 -s ALLOW_MEMORY_GROWTH=1 -s TOTAL_STACK=4194304 --no-entry -o khwarizmi_core.wasm
+          emcc khwarizmi_core_patched.c c/kh_decimal.c -O2 -s STANDALONE_WASM=1 -s EXPORTED_FUNCTIONS='["_kh_tokenize","_kh_command_count","_kh_command_opcode","_kh_command_name_ptr","_kh_command_name_length","_kh_parse","_kh_parse_error_pos","_kh_abi_version","_kh_execute","_kh_decimal_sqrt","_kh_decimal_unary","_kh_decimal_error","_kh_decimal_eval","_kh_decimal_format_fixed","_kh_decimal_transcendental","_kh_decimal_power_int","_kh_decimal_mod","_kh_last_error","_kh_execute_postfix","_kh_execute_ast","_kh_decimal_compare","_kh_decimal_version"]' -s INITIAL_MEMORY=33554432 -s MAXIMUM_MEMORY=268435456 -s ALLOW_MEMORY_GROWTH=1 -s TOTAL_STACK=4194304 --no-entry -o khwarizmi_core.wasm
           ls -lh khwarizmi_core.wasm
 
       - name: Verify exports
