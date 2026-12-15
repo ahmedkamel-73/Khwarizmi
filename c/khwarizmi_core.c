@@ -50,7 +50,7 @@ typedef struct { uint32_t count, key_start[64], key_len[64]; } KhObjDesc;
 static KhObjDesc object_descs[64]; static uint32_t object_desc_count;
 static int name_eq(uint32_t,uint32_t,uint32_t,uint32_t);
 typedef struct { uint32_t name_start,name_len,entry,param_count,param_start[16],param_len[16]; } KhFunc;
-static KhFunc funcs[64]; static uint32_t func_count; static uint32_t parse_func_depth;
+static KhFunc funcs[256]; static uint32_t func_count; static uint32_t parse_func_depth;
 typedef struct { uint32_t cmp, logic; } KhPredicate;
 static KhPredicate predicates[128]; static uint32_t predicate_count;
 static int expr(void);
@@ -131,7 +131,7 @@ static int atom(void){
     emit(BC_OBJECT_NEW,di,d->count);return 1;
   }
   if(accept(KH_T_LPAREN)){if(!expr())return 0;return expect(KH_T_RPAREN);}
-  if(eq(pos,"ش")){pos++;if(!expect(KH_T_DOT)||tk(pos)!=KH_T_IDENT){failed=1;return 0;}uint32_t nm=pos++;int fi=find_func(ts(nm),tl(nm));if(fi<0||!expect(KH_T_LBRACKET))return 0;uint32_t argc=0;if(tk(pos)!=KH_T_RBRACKET){do{if(!expr())return 0;argc++;}while(accept(KH_T_COMMA));}if(!expect(KH_T_RBRACKET)||argc!=funcs[fi].param_count){failed=1;return 0;}emit(BC_CALL,(uint32_t)fi,argc);return 1;}
+  if(eq(pos,"ش")){pos++;if(!expect(KH_T_DOT)||tk(pos)!=KH_T_IDENT){failed=1;return 0;}uint32_t nm=pos++;int fi=find_func(ts(nm),tl(nm));if(fi<0){failed=1;return 0;}if(!expect(KH_T_LBRACKET))return 0;uint32_t argc=0;if(tk(pos)!=KH_T_RBRACKET){do{if(!expr())return 0;argc++;}while(accept(KH_T_COMMA));}if(!expect(KH_T_RBRACKET)||argc!=funcs[fi].param_count){failed=1;return 0;}emit(BC_CALL,(uint32_t)fi,argc);return 1;}
   failed=1;return 0;
 }
 static int is_concat_op(uint32_t n){return tk(n)==KH_T_OPERATOR&&tl(n)==1&&S[ts(n)]=='&';}
@@ -198,7 +198,7 @@ static int statement(void){
     emit(BC_MATH_POWER,has_exp,0);emit(BC_DISPLAY,ts(start),tl(start));return !failed;
   }
   if(eq(pos,"ع")){
-    pos++;if(!expect(KH_T_DOT)||tk(pos)!=KH_T_IDENT||func_count>=64){failed=1;return 0;}
+    pos++;if(!expect(KH_T_DOT)||tk(pos)!=KH_T_IDENT||func_count>=256){failed=1;return 0;}
     uint32_t nm=pos++;if(!expect(KH_T_LBRACKET))return 0;
     KhFunc *fn=&funcs[func_count];fn->name_start=ts(nm);fn->name_len=tl(nm);fn->param_count=0;
     if(tk(pos)!=KH_T_RBRACKET){do{if(tk(pos)!=KH_T_IDENT||fn->param_count>=16){failed=1;return 0;}uint32_t p=pos++;fn->param_start[fn->param_count]=ts(p);fn->param_len[fn->param_count]=tl(p);fn->param_count++;}while(accept(KH_T_COMMA));}
